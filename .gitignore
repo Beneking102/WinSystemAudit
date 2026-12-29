@@ -1,3 +1,4 @@
-# Generated reports contain machine-specific paths/inventory - never commit them
+# Reports describe a real machine, so they never belong in here
 Report_*.md
-*.log
+Report_*.json
+Changes.log

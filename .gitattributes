@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Windows PowerShell 5.1 needs the byte order mark to read the umlauts
+*.ps1 text eol=crlf
+*.png binary
