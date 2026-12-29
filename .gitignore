@@ -2,3 +2,4 @@
 Report_*.md
 Report_*.json
 Changes.log
+.wrangler/
