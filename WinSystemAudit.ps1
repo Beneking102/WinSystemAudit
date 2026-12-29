@@ -277,18 +277,18 @@ function Get-SecurityInventory {
     Invoke-Check (T 'Virus protection' 'Virenschutz') {
         $products = @(Get-CimInstance -Namespace root\SecurityCenter2 -ClassName AntiVirusProduct)
         $active = @($products | Where-Object { ($_.productState -shr 12 -band 0xF) -eq 1 })
+        # Windows Server does not register its virus protection, so ask Defender as well
+        $defender = Get-MpComputerStatus -ErrorAction SilentlyContinue
         if ($active.Count -gt 0) { Write-Fact (T 'Virus protection' 'Virenschutz') (($active.displayName | Select-Object -Unique) -join ', ') }
+        elseif ($defender.RealTimeProtectionEnabled) { Write-Fact (T 'Virus protection' 'Virenschutz') 'Microsoft Defender' }
         else {
-            Add-Finding -Id 'security.antivirus' -Level high -Title (T 'No active virus protection' 'Kein aktiver Virenschutz') -Advice (T 'Windows Security > Virus & threat protection' 'Windows-Sicherheit > Viren- & Bedrohungsschutz')
+            Add-Finding -Id 'security.antivirus' -Level high -Title (T 'No active virus protection' 'Kein aktiver Virenschutz') -Detail $(if ($defender) { T 'The real-time protection of Microsoft Defender is off.' 'Der Echtzeitschutz von Microsoft Defender ist aus.' }) -Advice (T 'Windows Security > Virus & threat protection' 'Windows-Sicherheit > Viren- & Bedrohungsschutz')
         }
     }
     Invoke-Check 'Microsoft Defender' {
         $defender = Get-MpComputerStatus
         # With another product installed, Defender steps back on purpose
         if ($defender.AMRunningMode -eq 'Normal') {
-            if (-not $defender.RealTimeProtectionEnabled) {
-                Add-Finding -Id 'security.realtime' -Level high -Title (T 'Real-time protection of Defender is off' 'Echtzeitschutz von Defender ist aus') -Advice (T 'Windows Security > Virus & threat protection' 'Windows-Sicherheit > Viren- & Bedrohungsschutz')
-            }
             if ($defender.AntivirusSignatureAge -gt 7) {
                 Add-Finding -Id 'security.signatures' -Level medium -Title (T "Virus definitions are $($defender.AntivirusSignatureAge) days old" "Virendefinitionen sind $($defender.AntivirusSignatureAge) Tage alt") -Advice 'Update-MpSignature'
             }
@@ -380,7 +380,8 @@ function Get-HardwareInventory {
                 -Detail (T ('Microcode 0x{0:X}. Desktop processors of this Intel generation can wear out without 0x12F or newer.' -f $revision) ('Microcode 0x{0:X}. Desktop-Prozessoren dieser Intel-Generation können ohne 0x12F oder neuer Schaden nehmen.' -f $revision)) `
                 -Advice (T 'Install the latest BIOS of the mainboard and load the Intel default settings.' 'Das neueste BIOS des Mainboards installieren und die Intel-Standardwerte laden.')
         }
-        elseif ($null -ne $revision) { Write-Fact 'Microcode' ('0x{0:X}' -f $revision) }
+        # Virtual machines report only ones
+        elseif ($null -ne $revision -and $revision -ne [uint32]::MaxValue) { Write-Fact 'Microcode' ('0x{0:X}' -f $revision) }
     }
     Invoke-Check (T 'Memory' 'Arbeitsspeicher') {
         $modules = @(Get-CimInstance Win32_PhysicalMemory)
@@ -460,7 +461,7 @@ function Get-DriverInventory {
     Invoke-Check (T 'Devices with errors' 'Geräte mit Fehlern') {
         # 22: switched off by the user, 45: not plugged in
         foreach ($device in Get-CimInstance Win32_PnPEntity | Where-Object { $_.ConfigManagerErrorCode -notin 0, 22, 45 }) {
-            $name = if ($device.Name) { $device.Name } else { $device.DeviceID }
+            $name = if ($device.Name) { $device.Name } else { T 'unknown device' 'unbekanntes Gerät' }
             Add-Finding -Id 'drivers.error' -Level medium -Title (T "Device does not work: $name" "Gerät funktioniert nicht: $name") -Detail "$(Get-DeviceProblem $device.ConfigManagerErrorCode), $($device.DeviceID)" -Advice 'devmgmt.msc'
         }
     }
@@ -551,7 +552,7 @@ function Get-StorageInventory {
     Start-Area (T 'Storage' 'Speicherplatz')
     Invoke-Check (T 'Free space' 'Freier Platz') {
         foreach ($volume in Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' | Where-Object Size) {
-            Write-Fact $volume.DeviceID (T "$(Format-Size $volume.FreeSpace) of $(Format-Size $volume.Size) free" "$(Format-Size $volume.FreeSpace) von $(Format-Size $volume.Size) frei")
+            Write-Fact (T "Drive $($volume.DeviceID)" "Laufwerk $($volume.DeviceID)") (T "$(Format-Size $volume.FreeSpace) of $(Format-Size $volume.Size) free" "$(Format-Size $volume.FreeSpace) von $(Format-Size $volume.Size) frei")
             if ($volume.FreeSpace / $volume.Size -lt 0.1) { Add-Finding -Id 'storage.full' -Level medium -Title (T "Drive $($volume.DeviceID) is almost full" "Laufwerk $($volume.DeviceID) ist fast voll") -Detail (Format-Size $volume.FreeSpace) }
         }
     }

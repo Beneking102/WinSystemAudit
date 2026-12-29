@@ -27,7 +27,7 @@ jobs:
       - name: Lint
         run: |
           if (-not (Get-Module -ListAvailable PSScriptAnalyzer)) { Install-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -Force -Scope CurrentUser }
-          $problems = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 | Where-Object ScriptName -NotLike '*.Tests.ps1'
+          $problems = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1 | Where-Object ScriptName -NotIn 'WinSystemAudit.Tests.ps1', 'end-to-end.ps1'
           $problems | Format-Table -AutoSize
           if ($problems) { exit 1 }
       - name: Test
@@ -42,7 +42,11 @@ jobs:
       - name: Inventory
         run: |
           foreach ($language in 'de', 'en') { ./WinSystemAudit.ps1 -ReportOnly -Language $language -Format Markdown, Json -ReportDir "report-$language" }
+      # Last, because it really changes the runner
+      - name: Every change for real
+        run: ./tests/end-to-end.ps1 -ReportDir report-changes
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: report-${{ matrix.shell }}
           path: report-*
