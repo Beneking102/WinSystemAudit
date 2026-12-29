@@ -1,0 +1,257 @@
+{
+ "created": "2026-12-29T22:57:22+00:00",
+ "administrator": true,
+ "facts": [
+  {
+   "area": "Windows",
+   "name": "Windows",
+   "value": "Windows Server 2025 Datacenter 24H2, Build 26100.34034"
+  },
+  {
+   "area": "Windows",
+   "name": "Component store",
+   "value": "no damage recorded"
+  },
+  {
+   "area": "Security",
+   "name": "Firewall",
+   "value": "on for all networks"
+  },
+  {
+   "area": "Hardware and stability",
+   "name": "Processor",
+   "value": "AMD EPYC 9V45 96-Core Processor"
+  },
+  {
+   "area": "Hardware and stability",
+   "name": "Memory",
+   "value": "16 GB"
+  },
+  {
+   "area": "Hardware and stability",
+   "name": "Drive",
+   "value": "Virtual_Disk NVME Premium, 150.0 GB"
+  },
+  {
+   "area": "Hardware and stability",
+   "name": "Drive",
+   "value": "Microsoft NVMe Direct Disk v2, 220.0 GB"
+  },
+  {
+   "area": "Hardware and stability",
+   "name": "Hardware errors",
+   "value": "none in 90 days"
+  },
+  {
+   "area": "Hardware and stability",
+   "name": "Crashes",
+   "value": "none worth mentioning in 90 days"
+  },
+  {
+   "area": "Drivers and devices",
+   "name": "Drivers",
+   "value": "64, 0 not from Microsoft"
+  },
+  {
+   "area": "Autostart and PATH",
+   "name": "Autostart entries",
+   "value": "4"
+  },
+  {
+   "area": "Autostart and PATH",
+   "name": "PATH",
+   "value": "69 entries for everyone, 4 for you"
+  },
+  {
+   "area": "Storage",
+   "name": "Drive C:",
+   "value": "24.2 GB of 149.9 GB free"
+  },
+  {
+   "area": "Storage",
+   "name": "Drive D:",
+   "value": "219.9 GB of 220.0 GB free"
+  }
+ ],
+ "findings": [
+  {
+   "id": "security.antivirus",
+   "area": "Security",
+   "level": "high",
+   "title": "No active virus protection",
+   "detail": "The real-time protection of Microsoft Defender is off.",
+   "advice": "Windows Security > Virus & threat protection",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.tamper",
+   "area": "Security",
+   "level": "low",
+   "title": "Tamper protection of Defender is off",
+   "detail": "Malware can switch off Defender more easily.",
+   "advice": "Windows Security > Virus & threat protection settings",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.exclusions",
+   "area": "Security",
+   "level": "medium",
+   "title": "Defender ignores very large folders",
+   "detail": "C:\\, D:\\",
+   "advice": "Exclude single folders instead, or nothing at all.",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.encryption",
+   "area": "Security",
+   "level": "medium",
+   "title": "The system drive is not encrypted",
+   "detail": "Whoever has the drive can read everything on it. This matters most for laptops.",
+   "advice": "Settings > Privacy & security > Device encryption. Save the recovery key first.",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.secureboot",
+   "area": "Security",
+   "level": "medium",
+   "title": "Secure Boot is off",
+   "detail": "",
+   "advice": "Can be switched on in the UEFI settings of the PC.",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.integrity",
+   "area": "Security",
+   "level": "low",
+   "title": "Memory integrity is off",
+   "detail": "It keeps unsigned code out of the Windows kernel. Old drivers can stand in the way.",
+   "advice": "Windows Security > Device security > Core isolation",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.uac",
+   "area": "Security",
+   "level": "medium",
+   "title": "Programs get administrator rights without asking",
+   "detail": "ConsentPromptBehaviorAdmin = 0",
+   "advice": "UserAccountControlSettings.exe, second level from the top",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.rdp",
+   "area": "Security",
+   "level": "low",
+   "title": "Remote Desktop accepts connections",
+   "detail": "",
+   "advice": "Settings > System > Remote Desktop, if you do not use it",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "security.autologin",
+   "area": "Security",
+   "level": "high",
+   "title": "A login password is stored in plain text",
+   "detail": "HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\DefaultPassword",
+   "advice": "Remove the value and change the password.",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "drivers.error",
+   "area": "Drivers and devices",
+   "level": "medium",
+   "title": "Device does not work: unknown device",
+   "detail": "Code 28 (no driver installed), VMBUS\\{C376C1C3-D276-48D2-90A9-C04748072C60}\\{C4E5E7D1-D748-4AFC-979D-683167910A55}",
+   "advice": "devmgmt.msc",
+   "bytes": 0,
+   "change": null
+  },
+  {
+   "id": "start.orphan",
+   "area": "Autostart and PATH",
+   "level": "low",
+   "title": "Autostart entry without a program: Example Updater",
+   "detail": "HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run, C:\\Program Files\\Example App\\updater.exe",
+   "advice": "",
+   "bytes": 0,
+   "change": "Remove-ItemProperty -LiteralPath 'HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run' -Name 'Example Updater'"
+  },
+  {
+   "id": "start.path",
+   "area": "Autostart and PATH",
+   "level": "low",
+   "title": "3 useless entries in your PATH",
+   "detail": "C:\\Python27\\Scripts; C:\\Program Files (x86)\\Example App\\bin; %SystemRoot%",
+   "advice": "",
+   "bytes": 0,
+   "change": "Remove these entries from your PATH: C:\\Python27\\Scripts; C:\\Program Files (x86)\\Example App\\bin; %SystemRoot%"
+  },
+  {
+   "id": "storage.cache",
+   "area": "Storage",
+   "level": "low",
+   "title": "Cache: npm",
+   "detail": "%USERPROFILE%\\AppData\\Local\\npm-cache",
+   "advice": "",
+   "bytes": 196620675,
+   "change": "Delete the contents of %USERPROFILE%\\AppData\\Local\\npm-cache"
+  },
+  {
+   "id": "storage.cache",
+   "area": "Storage",
+   "level": "low",
+   "title": "Cache: pip",
+   "detail": "%USERPROFILE%\\AppData\\Local\\pip\\Cache",
+   "advice": "",
+   "bytes": 62616039,
+   "change": "Delete the contents of %USERPROFILE%\\AppData\\Local\\pip\\Cache"
+  },
+  {
+   "id": "storage.cache",
+   "area": "Storage",
+   "level": "low",
+   "title": "Temporary files older than a day",
+   "detail": "%USERPROFILE%\\AppData\\Local\\Temp",
+   "advice": "",
+   "bytes": 343569349,
+   "change": "Delete the contents of %USERPROFILE%\\AppData\\Local\\Temp"
+  },
+  {
+   "id": "storage.recyclebin",
+   "area": "Storage",
+   "level": "low",
+   "title": "Your Recycle Bin",
+   "detail": "",
+   "advice": "",
+   "bytes": 125829347,
+   "change": "Clear-RecycleBin -Force"
+  },
+  {
+   "id": "apps.optional",
+   "area": "Apps you may not need",
+   "level": "low",
+   "title": "App: Feedback Hub",
+   "detail": "Microsoft.WindowsFeedbackHub 1.2512.16303.0",
+   "advice": "Only remove what you do not use. Not every app can be installed again later.",
+   "bytes": 0,
+   "change": "Remove-AppxPackage -Package Microsoft.WindowsFeedbackHub_1.2512.16303.0_x64__8wekyb3d8bbwe"
+  }
+ ],
+ "changes": [
+  "2026-12-29 22:57:23  Removed autostart entry HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\\Example Updater. It was: C:\\Program Files\\Example App\\updater.exe /background",
+  "2026-12-29 22:57:23  Cleaned your PATH. It was: %USERPROFILE%\\AppData\\Local;C:\\Python27\\Scripts;C:\\Program Files (x86)\\Example App\\bin;%SystemRoot%",
+  "2026-12-29 22:57:23  Emptied %USERPROFILE%\\AppData\\Local\\npm-cache, 188 MB",
+  "2026-12-29 22:57:23  Emptied %USERPROFILE%\\AppData\\Local\\pip\\Cache, 60 MB",
+  "2026-12-29 22:57:23  Emptied %USERPROFILE%\\AppData\\Local\\Temp, 328 MB",
+  "2026-12-29 22:57:23  Emptied the Recycle Bin, 120 MB",
+  "2026-12-29 22:57:24  Removed app Microsoft.WindowsFeedbackHub_1.2512.16303.0_x64__8wekyb3d8bbwe"
+ ]
+}

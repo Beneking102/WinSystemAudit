@@ -261,8 +261,10 @@ Describe 'Report' {
         $Format.Count | Should -Be 2
         Save-Report
         Get-Content (Get-ChildItem "$TestDrive\report\*.md") -Raw | Should -BeLike '*| High | A \| B |*%USERPROFILE%\x*'
-        $data = Get-Content (Get-ChildItem "$TestDrive\report\*.json") -Raw | ConvertFrom-Json
+        $json = Get-Content (Get-ChildItem "$TestDrive\report\*.json") -Raw
+        # Windows PowerShell writes {} for an empty result, which is not the same as nothing
+        $json | Should -Match '"change":\s+null'
+        $data = $json | ConvertFrom-Json
         $data.findings[0].bytes | Should -Be 2GB
-        $data.findings[0].change | Should -BeNullOrEmpty
     }
 }

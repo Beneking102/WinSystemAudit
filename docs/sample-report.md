@@ -1,38 +1,87 @@
 # Sample report
 
-This is an anonymized, shortened example of the Markdown report
-`WinSystemAudit.ps1` writes to `%USERPROFILE%\WinSystemAudit-Report\`
-after an inventory run. Real reports list every individual finding with
-its full path and measured size; this file exists only to show the
-shape of the output before you run the tool yourself.
+A real report from a test machine of GitHub, which was given a few typical leftovers beforehand (see [tests/end-to-end.ps1](../tests/end-to-end.ps1)). Test machines are set up loosely on purpose, so the list is longer than on most PCs.
 
-```markdown
-# WinSystemAudit Report - 2026-09-19 23:45
+---
 
-Elevated: True
+# WinSystemAudit 2.0.0
 
-## Befunde
+2026-12-29T22:57:22+00:00, with administrator rights
 
-| Kategorie | Befund | Groesse (GB) | Risiko | Detail |
+## Windows
+
+- Windows: Windows Server 2025 Datacenter 24H2, Build 26100.34034
+- Component store: no damage recorded
+
+## Security
+
+- Firewall: on for all networks
+
+| Level | Finding | Size | Detail | What to do |
 |---|---|---:|---|---|
-| Treiber | Marvell AQtion 10GBASE-T Network Adapter | 0 | hoch | Klasse=NET Anbieter=Marvell Datum=2021-12-17 (4.8 Jahre alt) |
-| Treiber | Intel(R) Wi-Fi 6E AX211 160MHz | 0 | hoch | Klasse=NET Anbieter=Intel Datum=2022-01-31 (4.6 Jahre alt) |
-| Treiber | Geraet mit Fehlerstatus | 0 | mittel | Generic Bluetooth Radio - ConfigManagerErrorCode=31 |
-| Autostart | NVIDIA Broadcast | 0 | niedrig | Registry: HKCU:\...\Run\NVIDIA Broadcast . Ziel existiert nicht. |
-| PATH | Duplizierte PATH-Eintraege | 0 | niedrig | 13 Eintraege im User-PATH sind exakte Duplikate des System-PATH |
-| Cache | npm-Cache | 5.07 | niedrig | C:\Users\...\AppData\Local\npm-cache |
-| Cache | NVIDIA DXCache | 27.70 | niedrig | C:\Users\...\AppData\Local\NVIDIA\DXCache |
-| Spiele-Puffer | Steam AppID 2344520 | 120.23 | niedrig | C:\...\Steam\steamapps\downloading\2344520 |
-| VS Code | Alte Extension-Version | 0.21 | niedrig | C:\Users\...\.vscode\extensions\ms-python.python-2026.3.0-win32-x64 |
+| High | No active virus protection |  | The real-time protection of Microsoft Defender is off. | Windows Security > Virus & threat protection |
+| Low | Tamper protection of Defender is off |  | Malware can switch off Defender more easily. | Windows Security > Virus & threat protection settings |
+| Medium | Defender ignores very large folders |  | C:\, D:\ | Exclude single folders instead, or nothing at all. |
+| Medium | The system drive is not encrypted |  | Whoever has the drive can read everything on it. This matters most for laptops. | Settings > Privacy & security > Device encryption. Save the recovery key first. |
+| Medium | Secure Boot is off |  |  | Can be switched on in the UEFI settings of the PC. |
+| Low | Memory integrity is off |  | It keeps unsigned code out of the Windows kernel. Old drivers can stand in the way. | Windows Security > Device security > Core isolation |
+| Medium | Programs get administrator rights without asking |  | ConsentPromptBehaviorAdmin = 0 | UserAccountControlSettings.exe, second level from the top |
+| Low | Remote Desktop accepts connections |  |  | Settings > System > Remote Desktop, if you do not use it |
+| High | A login password is stored in plain text |  | HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\DefaultPassword | Remove the value and change the password. |
 
-## Durchgefuehrte Aenderungen
+## Hardware and stability
 
-- [2026-09-19 23:47:12] Remove-ItemProperty -Path 'HKCU:\...\Run' -Name 'NVIDIA Broadcast '
-- [2026-09-19 23:47:20] Cache geleert: C:\Users\...\AppData\Local\NVIDIA\DXCache (~27.7 GB)
-- [2026-09-19 23:48:05] Spiele-Downloadpuffer geleert: C:\...\downloading\2344520 (~120.23 GB) - NUR dieser Ordner, keine installierten Spiele beruehrt.
+- Processor: AMD EPYC 9V45 96-Core Processor
+- Memory: 16 GB
+- Drive: Virtual_Disk NVME Premium, 150.0 GB
+- Drive: Microsoft NVMe Direct Disk v2, 220.0 GB
+- Hardware errors: none in 90 days
+- Crashes: none worth mentioning in 90 days
+
+## Drivers and devices
+
+- Drivers: 64, 0 not from Microsoft
+
+| Level | Finding | Size | Detail | What to do |
+|---|---|---:|---|---|
+| Medium | Device does not work: unknown device |  | Code 28 (no driver installed), VMBUS\{C376C1C3-D276-48D2-90A9-C04748072C60}\{C4E5E7D1-D748-4AFC-979D-683167910A55} | devmgmt.msc |
+
+## Autostart and PATH
+
+- Autostart entries: 4
+- PATH: 69 entries for everyone, 4 for you
+
+| Level | Finding | Size | Detail | What to do |
+|---|---|---:|---|---|
+| Low | Autostart entry without a program: Example Updater |  | HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run, C:\Program Files\Example App\updater.exe |  |
+| Low | 3 useless entries in your PATH |  | C:\Python27\Scripts; C:\Program Files (x86)\Example App\bin; %SystemRoot% |  |
+
+## Storage
+
+- Drive C:: 24.2 GB of 149.9 GB free
+- Drive D:: 219.9 GB of 220.0 GB free
+
+| Level | Finding | Size | Detail | What to do |
+|---|---|---:|---|---|
+| Low | Cache: npm | 188 MB | %USERPROFILE%\AppData\Local\npm-cache |  |
+| Low | Cache: pip | 60 MB | %USERPROFILE%\AppData\Local\pip\Cache |  |
+| Low | Temporary files older than a day | 328 MB | %USERPROFILE%\AppData\Local\Temp |  |
+| Low | Your Recycle Bin | 120 MB |  |  |
+
+## Apps you may not need
+
+| Level | Finding | Size | Detail | What to do |
+|---|---|---:|---|---|
+| Low | App: Feedback Hub |  | Microsoft.WindowsFeedbackHub 1.2512.16303.0 | Only remove what you do not use. Not every app can be installed again later. |
+
+## Changes.log after every change was confirmed
+
 ```
-
-Note the pattern in every row: a category, an exact path, a measured
-size, and (for the change log) the literal command that ran. Nothing in
-this tool ever reports a finding it can't point at, and nothing in the
-change log summarizes — it logs the actual command.
+2026-12-29 22:57:23  Removed autostart entry HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run\Example Updater. It was: C:\Program Files\Example App\updater.exe /background
+2026-12-29 22:57:23  Cleaned your PATH. It was: %USERPROFILE%\AppData\Local;C:\Python27\Scripts;C:\Program Files (x86)\Example App\bin;%SystemRoot%
+2026-12-29 22:57:23  Emptied %USERPROFILE%\AppData\Local\npm-cache, 188 MB
+2026-12-29 22:57:23  Emptied %USERPROFILE%\AppData\Local\pip\Cache, 60 MB
+2026-12-29 22:57:23  Emptied %USERPROFILE%\AppData\Local\Temp, 328 MB
+2026-12-29 22:57:23  Emptied the Recycle Bin, 120 MB
+2026-12-29 22:57:24  Removed app Microsoft.WindowsFeedbackHub_1.2512.16303.0_x64__8wekyb3d8bbwe
+```

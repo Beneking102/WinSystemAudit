@@ -903,7 +903,7 @@ function ConvertTo-ReportData {
         findings = @($script:Findings | ForEach-Object {
                 [ordered]@{
                     id = $_.Id; area = $_.Area; level = $_.Level; title = (Hide-UserName $_.Title); detail = (Hide-UserName $_.Detail); advice = (Hide-UserName $_.Advice)
-                    bytes = $_.Bytes; change = $(if ($_.Fix) { Hide-UserName (Get-FixDescription $_.Fix) })
+                    bytes = $_.Bytes; change = $(if ($_.Fix) { Hide-UserName (Get-FixDescription $_.Fix) } else { $null })
                 }
             })
         changes = @($script:Changes | ForEach-Object { Hide-UserName $_ })
