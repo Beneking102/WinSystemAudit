@@ -2,13 +2,13 @@
 #
 # Prepares the leftovers that collect on every computer, takes the inventory,
 # says yes to every change and then looks whether exactly that has happened.
-param([Parameter(Mandatory)][string]$ReportDir)
+param([string]$ReportDir = 'report-changes')
 
 $ErrorActionPreference = 'Stop'
 if (-not $env:CI) { throw 'Only for the CI.' }
 
-function Assert-That([string]$What, [bool]$True) {
-    if (-not $True) { throw "Wrong: $What" }
+function Assert-That([string]$What, [bool]$Holds) {
+    if (-not $Holds) { throw "Wrong: $What" }
     Write-Host "ok: $What"
 }
 
@@ -24,6 +24,7 @@ $environment.SetValue('Path', '%USERPROFILE%\AppData\Local;C:\Python27\Scripts;C
 $environment.Close()
 
 # Caches that fill up by installing things
+$env:npm_config_cache = Join-Path $env:LOCALAPPDATA 'npm-cache'
 npm cache add next@16 typescript@5 @img/sharp-win32-x64 | Out-Null
 npm cache add @next/swc-win32-x64-msvc electron-to-chromium | Out-Null
 pip download --quiet --no-deps --dest (Join-Path $env:TEMP 'wheels') numpy scipy pandas
